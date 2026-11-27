@@ -2,3 +2,4 @@ flask==2.2.2
 werkzeug==2.2.3
 flask-socketio==5.2.0
 eventlet==0.33.3
+debugpy

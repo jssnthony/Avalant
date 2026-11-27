@@ -49,6 +49,7 @@
 
             // Crear filas y celdas
             for (let row of grid) {
+                console.log('Row:', row); // Depuración: mostrar la fila en la consola
                 const tr = document.createElement('tr');
                 for (let cell of row) {
                     const td = document.createElement('td');
