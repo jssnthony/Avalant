@@ -1,13 +1,66 @@
+<!-- templates/index.html -->
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Flask App</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <title>Juego Base con Python</title>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        td {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #333;
+            background-color: #fff;
+        }
+        #phase {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #333;
+        }
+    </style>
 </head>
 <body>
-    <h1>Frontend</h1>
-    <button onclick="getHello()">Get Hello</button>
-    <p id="response"></p>
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <h1>Estado del Día</h1>
+    <h2 id="phase">Amanecer</h2>
+    <table id="grid"></table>
+
+    <script>
+        const socket = io();
+        const table = document.getElementById('grid');
+        const phaseDisplay = document.getElementById('phase');
+
+        // Función para actualizar la tabla
+        function updateGrid(data) {
+            const grid = data.grid;
+            const phase = data.phase;
+            phaseDisplay.textContent = phase;
+
+            // Limpiar la tabla
+            table.innerHTML = '';
+
+            // Crear filas y celdas
+            for (let row of grid) {
+                const tr = document.createElement('tr');
+                for (let cell of row) {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+        }
+
+        // Escuchar actualizaciones del backend
+        socket.on('grid_update', updateGrid);
+    </script>
 </body>
 </html>
