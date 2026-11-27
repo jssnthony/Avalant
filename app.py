@@ -6,31 +6,33 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app, cors_allowed_origins="*")
 
-# Configuración del juego
-GRID_SIZE = 10  # Tamaño del arreglo 2D
-grid = [[0 for _ in range(GRID_SIZE)] for _ in range(GRID_SIZE)]
+# Configuración de entidades
+MAX_ENTITIES = 10  # Máximo de entidades
+entities = [
+    {"name": f"Entidad {i}", "x": random.randint(0, 100), "y": random.randint(0, 100)}
+    for i in range(MAX_ENTITIES)
+]
 PHASES = ["Amanecer", "Día", "Atardecer", "Anochecer", "Noche"]
 PHASE_DURATION = 2  # Duración de cada fase en segundos
 
-# Función para actualizar el arreglo y emitir cambios
+# Función para actualizar entidades
 def phase_loop():
     while True:
         for phase in PHASES:
-            # Seleccionar celda aleatoria para incrementar
-            row = random.randint(0, GRID_SIZE - 1)
-            col = random.randint(0, GRID_SIZE - 1)
-            grid[row][col] += 1
-
-            print(f"[BACKEND] Fase: {phase} | Celda [{row}][{col}] = {grid[row][col]}", flush=True)
+            # Seleccionar una entidad al azar y actualizar su ubicación
+            entity = random.choice(entities)
+            entity["x"] = random.randint(0, 100)
+            entity["y"] = random.randint(0, 100)
 
             # Enviar actualización al frontend
-            socketio.emit('grid_update', {
-                'grid': grid,
+            socketio.emit('entities_update', {
+                'entities': entities,
                 'phase': phase
             })
 
-            # Esperar 2 segundos usando el sleep compatible con SocketIO
+            # Esperar 2 segundos por fase
             socketio.sleep(PHASE_DURATION)
+
 
 @app.route('/')
 def index():
