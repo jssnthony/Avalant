@@ -4,83 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Juego Base con Python</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
     <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
 </head>
 <body>
     <canvas id="game-canvas"></canvas>
-
-    <script>
-        const socket = io();
-        const canvas = document.getElementById('game-canvas');
-        const ctx = canvas.getContext('2d');
-
-        // Cargar imagen de fondo
-        const grassImage = new Image();
-        grassImage.src = '/static/assets/textures/grass.png'; // Ruta relativa a Flask
-
-        // Ajustar tamaño del canvas al viewport
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
-        // Escuchar actualizaciones del backend
-        socket.on('entities_update', (data) => {
-            const entities = data.entities;
-            const color_rgba = data.color_rgba;
-
-            // Limpiar el canvas
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Dibujar imagen de fondo (grass.png)
-            if (grassImage.complete) {
-                ctx.drawImage(grassImage, 0, 0, canvas.width, canvas.height);
-            }
-
-            // Aplicar filtro de color (con transición)
-            ctx.fillStyle = color_rgba;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Configuración del texto
-            ctx.fillStyle = "#000";
-            ctx.font = "16px Arial";
-            ctx.textBaseline = "top"; // Alinear texto desde la parte superior
-
-            entities.forEach(entity => {
-                // Escalar coordenadas (0-100 → 0-viewport)
-                const x = (entity.x / 100) * canvas.width;
-                const y = (entity.y / 100) * canvas.height;
-
-                // Dibujar hitbox (cuadrado negro)
-                ctx.beginPath();
-                ctx.strokeStyle = "#000";
-                ctx.lineWidth = 2;
-                ctx.rect(x - 10, y - 10, 20, 20); // Cuadrado de 20x20 px centrado en (x, y)
-                ctx.stroke();
-                ctx.closePath();
-
-                // Dibujar nombre de la entidad
-                ctx.fillText(entity.name, x - ctx.measureText(entity.name).width / 2, y);
-            });
-        });
-
-        // Inicializar el canvas
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-    </script>
+    <script src="/static/js/main.js"></script>
 </body>
 </html>
