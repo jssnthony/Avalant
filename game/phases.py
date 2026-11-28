@@ -1,7 +1,7 @@
 # game/phases.py
 import time
 import random
-from .manager import update_entities, entities
+from .manager import update_entities, entities, calculate_vision_lines
 
 PHASES = ["Amanecer", "Día", "Atardecer", "Anochecer", "Noche"]
 PHASE_DURATION = 180  # 3 minutos por fase
@@ -29,6 +29,9 @@ phase_start_time = time.time()
 
 def phase_loop(socketio):
     global current_phase, phase_start_time
+    canvas_width = 100  # Valor fijo para cálculo de visión
+    canvas_height = 100
+
     while True:
         current_time = time.time()
         elapsed_time = current_time - phase_start_time
@@ -50,6 +53,9 @@ def phase_loop(socketio):
         entity = random.choice(entities)
         entity["x"] = random.randint(0, 100)
         entity["y"] = random.randint(0, 100)
+        entity["vision"] = calculate_vision_lines(
+            entity["x"], entity["y"], canvas_width, canvas_height
+        )
 
         # Calcular colores para la transición
         current_phase_name = PHASES[current_phase]

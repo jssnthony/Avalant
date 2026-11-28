@@ -31,12 +31,29 @@ socket.on('entities_update', (data) => {
         const x = (entity.x / 100) * canvas.width;
         const y = (entity.y / 100) * canvas.height;
 
+        //dibujar hitbox
         ctx.beginPath();
         ctx.strokeStyle = "#000";
         ctx.lineWidth = 2;
         ctx.rect(x - 10, y - 10, 20, 20);
         ctx.stroke();
         ctx.closePath();
+
+        // Dibujar líneas de visión
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 1;
+        entity.vision.forEach(line => {
+            const startX = (line.start[0] / 100) * canvas.width;
+            const startY = (line.start[1] / 100) * canvas.height;
+            const endX = (line.end[0] / 100) * canvas.width;
+            const endY = (line.end[1] / 100) * canvas.height;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.closePath();
+        });
 
         ctx.fillText(entity.name, x - ctx.measureText(entity.name).width / 2, y);
     });
