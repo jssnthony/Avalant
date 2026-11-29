@@ -5,10 +5,14 @@ const ctx = canvas.getContext('2d');
 const overlayCanvas = document.getElementById('overlay-canvas');
 const overlayCtx = overlayCanvas.getContext('2d');
 
-const UNIT_SIZE = 5;
+const UNIT_SIZE = 25;
 
 const grassImage = new Image();
 grassImage.src = '/static/assets/textures/grass.png';
+
+function adjustAxysToUnit(x) {
+    return Math.floor(x / UNIT_SIZE) * UNIT_SIZE;
+}
 
 function resizeCanvas() {
     // Tomar el tamaño completo de la ventana
@@ -128,6 +132,8 @@ function highlightUnit(unitX, unitY) {
     
     overlayCtx.strokeStyle = 'rgba(0, 255, 0, 0.8)';
     overlayCtx.lineWidth = 1;
+    unitX = adjustAxysToUnit(unitX);
+    unitY = adjustAxysToUnit(unitY);
     overlayCtx.strokeRect(unitX, unitY, UNIT_SIZE, UNIT_SIZE);
     console.log(`Resaltando unidad en: [${unitX}, ${unitY}]`);
 }
