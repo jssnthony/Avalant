@@ -2,6 +2,9 @@
 const socket = io();
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
+const overlayCanvas = document.getElementById('overlay-canvas');
+const overlayCtx = overlayCanvas.getContext('2d');
+
 const UNIT_SIZE = 5;
 
 const grassImage = new Image();
@@ -11,6 +14,8 @@ function resizeCanvas() {
     // Tomar el tamaño completo de la ventana
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    overlayCanvas.width = window.innerWidth;
+    overlayCanvas.height = window.innerHeight;
 
     // Calcular todas las unidades de 5x5 posibles en X y Y
     const unitsX = Math.floor(canvas.width / UNIT_SIZE);
@@ -102,5 +107,43 @@ socket.on('entities_update', (data) => {
     });
 });
 
+
+// Configurar overlay canvas para seguir al principal
+function setupOverlayCanvas() {
+    overlayCanvas.width = canvas.width;
+    overlayCanvas.height = canvas.height;
+}
+
+// Llamar al setup inicial y en cada redimensión
+setupOverlayCanvas();
+window.addEventListener('resize', () => {
+    setupOverlayCanvas();
+});
+
+// Función para dibujar el resaltado
+function highlightUnit(unitX, unitY) {
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    
+    if (unitX === null || unitY === null) return;
+    
+    overlayCtx.strokeStyle = 'rgba(0, 255, 0, 0.8)';
+    overlayCtx.lineWidth = 1;
+    overlayCtx.strokeRect(unitX, unitY, UNIT_SIZE, UNIT_SIZE);
+    console.log(`Resaltando unidad en: [${unitX}, ${unitY}]`);
+}
+
+// Eventos de mouse
+let currentUnit = { x: null, y: null };
+
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    highlightUnit(e.clientX, e.clientY);
+});
+
+canvas.addEventListener('mouseleave', () => {
+    currentUnit.x = null;
+    currentUnit.y = null;
+    highlightUnit(null, null);
+});
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
